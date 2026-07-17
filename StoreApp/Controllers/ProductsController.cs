@@ -50,6 +50,33 @@ public class ProductsController : ControllerBase
     // TODO 2 — GET api/products/{id}
     // Return a single product in the same flat shape as above.
     // Return 404 Not Found if no product with that id exists.
+    [HttpGet("{Id}")]
+    public async Task<IActionResult> GetProduct(int Id)
+    {
+        var query = _context.Products.AsQueryable();
+        query = query.Where(
+                q => Id == q.Id
+            );
+        var result = await query
+            .Select(
+                r => new
+                {
+                    id = r.Id,
+                    name = r.Name,
+                    price = r.Price,
+                    categoryName = r.Category!.Name
+                }
+            )
+            .FirstOrDefaultAsync();
+        if (result != null)
+        {
+            return Ok(result);
+        }
+        else
+        {
+            return NotFound();
+        }
+    }
 
 
     // TODO 3 — POST api/products
